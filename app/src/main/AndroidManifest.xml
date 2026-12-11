@@ -7,6 +7,9 @@
         android:label="@string/app_name"
         android:description="@string/xposed_description"
         android:supportsRtl="true"
+        <meta-data android:name="xposedmodule" android:value="true" />
+<meta-data android:name="xposeddescription" android:value="MultiCraft kendini kapatma engelleyici" />
+<meta-data android:name="xposedminversion" android:value="82" />
         tools:ignore="AllowBackup,MissingApplicationIcon" />
 
 </manifest>
