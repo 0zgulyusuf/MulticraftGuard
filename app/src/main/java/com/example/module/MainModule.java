@@ -1,68 +1,48 @@
-package com.example.module;
+package com.yusuf.multicraftguard;
 
-import android.annotation.SuppressLint;
+import de.robv.android.xposed.IXposedHookLoadPackage;
+import de.robv.android.xposed.XC_MethodHook;
+import de.robv.android.xposed.XposedBridge;
+import de.robv.android.xposed.XposedHelpers;
+import de.robv.android.xposed.callbacks.XC_LoadPackage.LoadPackageParam;
 
-import androidx.annotation.NonNull;
-
-import io.github.libxposed.api.XposedInterface;
-import io.github.libxposed.api.XposedModule;
-
-/**
- * This is the entry point class for the Xposed module.
- * Customization suggestions:
- * 1. Change the package name `com.example.module` to your own.
- * 2. Add your Hook logic in `onSystemServerStarting`, `onPackageLoaded`, or `onPackageReady`.
- */
-@SuppressLint({"PrivateApi", "BlockedPrivateApi"})
-public class MainModule extends XposedModule {
-
+public class MainHook implements IXposedHookLoadPackage {
     @Override
-    public void onSystemServerStarting(@NonNull SystemServerStartingParam param) {
-        // Add Hook logic for System Server here
-        // For example:
-        // try {
-        //     var classLoader = param.getClassLoader();
-        //     var clazz = classLoader.loadClass("com.android.server.wm.WindowManagerService");
-        //     var method = clazz.getDeclaredMethod("exampleMethod");
-        //     hook(method).intercept(new ExampleHooker());
-        // } catch (Throwable t) {
-        //     log(android.util.Log.ERROR, "MainModule", "Hook failed", t);
-        // }
-    }
+    public void handleLoadPackage(LoadPackageParam lpparam) throws Throwable {
+        if (!lpparam.packageName.equals("com.multicraft.game")) return;
+        XposedBridge.log("MultiCraftGuard: Oyun başlatıldı, kalkan aktif!");
 
-    @Override
-    public void onPackageLoaded(@NonNull PackageLoadedParam param) {
-        // Called when the default classloader is ready, before AppComponentFactory instantiation.
-        // Note: getClassLoader() is NOT available here. Use onPackageReady() for classloader access.
-        // if (param.getPackageName().equals("com.target.package")) {
-        //     // ...
-        // }
-    }
+        // Process.killProcess Engelleyici
+        try {
+            XposedHelpers.findAndHookMethod("android.os.Process", lpparam.classLoader, "killProcess", int.class, new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
+                    XposedBridge.log("MultiCraftGuard: Process.killProcess engellendi!");
+                    param.setResult(null);
+                }
+            });
+        } catch (Throwable t) { XposedBridge.log("Hata: " + t.getMessage()); }
 
-    @Override
-    public void onPackageReady(@NonNull PackageReadyParam param) {
-        // Called after AppComponentFactory has created the app classloader.
-        // Use param.getClassLoader() here to load and hook target classes.
-        // if (param.getPackageName().equals("com.target.package")) {
-        //     var classLoader = param.getClassLoader();
-        //     // ...
-        // }
-    }
+        // System.exit Engelleyici
+        try {
+            XposedHelpers.findAndHookMethod("java.lang.System", lpparam.classLoader, "exit", int.class, new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
+                    XposedBridge.log("MultiCraftGuard: System.exit engellendi!");
+                    param.setResult(null);
+                }
+            });
+        } catch (Throwable t) { XposedBridge.log("Hata: " + t.getMessage()); }
 
-    /**
-     * This is a simple Hooker example using the OkHttp-style interceptor chain.
-     */
-    private static class ExampleHooker implements XposedInterface.Hooker {
-        @Override
-        public Object intercept(@NonNull XposedInterface.Chain chain) throws Throwable {
-            // Logic to execute before method execution
-
-            // Call the next interceptor in the chain (or the original method)
-            Object result = chain.proceed();
-
-            // Logic to execute after method execution
-
-            return result;
-        }
+        // Runtime.halt Engelleyici
+        try {
+            XposedHelpers.findAndHookMethod("java.lang.Runtime", lpparam.classLoader, "halt", int.class, new XC_MethodHook() {
+                @Override
+                protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
+                    XposedBridge.log("MultiCraftGuard: Runtime.halt engellendi!");
+                    param.setResult(null);
+                }
+            });
+        } catch (Throwable t) { XposedBridge.log("Hata: " + t.getMessage()); }
     }
 }
